@@ -58,8 +58,8 @@ Read the normative specification at [`spec/SPEC.md`](./spec/SPEC.md) or consume 
 | --- | --- | --- |
 | Windows | [vimkim/colemak-krw](https://github.com/vimkim/colemak-krw) (4 immutable Rust TSF IME DLLs with Korean Dubeolsik) | Working (`main`) |
 | Windows (legacy) | MSKLC installer binaries (tag `v0.1.0-msklc`) | Archived |
-| Linux | `xkb` custom layout + `kime` or `fcitx5` ([issue #1](https://github.com/vimkim/colemakp/issues/1), tentative `colemakp-krl`) | Planned |
-| macOS | `.keylayout` + Karabiner-Elements ([issue #2](https://github.com/vimkim/colemakp/issues/2), tentative `colemakp-kra`) | Planned |
+| Linux | `xkb` custom layout + `kime` or `fcitx5` ([issue #1](https://github.com/vimkim/colemakp/issues/1), planned `colemak-krl`) | Planned |
+| macOS | `.keylayout` + Karabiner-Elements ([issue #2](https://github.com/vimkim/colemakp/issues/2), planned `colemak-kra`) | Planned |
 
 ## Repository structure
 
