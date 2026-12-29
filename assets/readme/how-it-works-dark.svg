@@ -2,17 +2,17 @@
   <title>How colemakp SSOT drives validation, visuals, and OS targets</title>
   <desc>Left-to-right dataflow diagram showing spec/colemakp.json feeding scripts/validate_spec.py, scripts/generate_layout_svg.py, and downstream Windows, Linux, and macOS implementations.</desc>
   <rect x="1" y="1" width="1198" height="278" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="40" y="42" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" font-weight="600" letter-spacing="1.0" fill="#8b949e">SINGLE SOURCE OF TRUTH</text>
-  <text x="424" y="42" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" font-weight="600" letter-spacing="1.0" fill="#8b949e">VALIDATION &amp; ASSETS</text>
-  <text x="808" y="42" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" font-weight="600" letter-spacing="1.0" fill="#8b949e">OS IMPLEMENTATIONS</text>
+  <text x="40" y="42" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" font-weight="600" letter-spacing="1.0" fill="#8b949e">SINGLE SOURCE OF TRUTH</text>
+  <text x="424" y="42" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" font-weight="600" letter-spacing="1.0" fill="#8b949e">VALIDATION &amp; ASSETS</text>
+  <text x="808" y="42" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" font-weight="600" letter-spacing="1.0" fill="#8b949e">OS IMPLEMENTATIONS</text>
 
   <!-- Column 1: SSOT -->
   <rect x="40" y="64" width="316" height="176" rx="8" fill="#0f2926" stroke="#2dd4bf" stroke-width="1.5"/>
-  <text x="64" y="102" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="20" font-weight="700" fill="#2dd4bf">spec/colemakp.json</text>
-  <text x="64" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" fill="#c9d1d9">47 ANSI-104 printable keys</text>
-  <text x="64" y="162" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" fill="#c9d1d9">Base + Shift layers, AltGr: null</text>
+  <text x="64" y="102" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="20" font-weight="700" fill="#2dd4bf">spec/colemakp.json</text>
+  <text x="64" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" fill="#c9d1d9">47 ANSI-104 printable keys</text>
+  <text x="64" y="162" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" fill="#c9d1d9">Base + Shift layers, AltGr: null</text>
   <line x1="64" y1="184" x2="332" y2="184" stroke="#30363d" stroke-width="1"/>
-  <text x="64" y="212" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="15" fill="#8b949e">colemakp.schema.json · SPEC.md</text>
+  <text x="64" y="212" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="15" fill="#8b949e">colemakp.schema.json · SPEC.md</text>
 
   <!-- Arrows Col 1 -> Col 2 -->
   <line x1="356" y1="112" x2="416" y2="112" stroke="#2dd4bf" stroke-width="1.5"/>
@@ -22,12 +22,12 @@
 
   <!-- Column 2: Scripts -->
   <rect x="424" y="64" width="316" height="80" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-  <text x="448" y="98" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="17" font-weight="600" fill="#f0f6fc">validate_spec.py</text>
-  <text x="448" y="124" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="15" fill="#8b949e">94-char ASCII bijection · SVG · README</text>
+  <text x="448" y="98" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="17" font-weight="600" fill="#f0f6fc">validate_spec.py</text>
+  <text x="448" y="124" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="15" fill="#8b949e">94-char ASCII bijection · SVG · README</text>
 
   <rect x="424" y="160" width="316" height="80" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-  <text x="448" y="194" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="17" font-weight="600" fill="#f0f6fc">generate_layout_svg.py</text>
-  <text x="448" y="220" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="15" fill="#8b949e">layout-light.svg · layout-dark.svg</text>
+  <text x="448" y="194" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="17" font-weight="600" fill="#f0f6fc">generate_layout_svg.py</text>
+  <text x="448" y="220" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="15" fill="#8b949e">layout-light.svg · layout-dark.svg</text>
 
   <!-- Arrows Col 2 -> Col 3 -->
   <line x1="740" y1="104" x2="800" y2="92" stroke="#8b949e" stroke-width="1.5"/>
@@ -39,14 +39,14 @@
 
   <!-- Column 3: Targets -->
   <rect x="808" y="64" width="352" height="52" rx="8" fill="#161b22" stroke="#2dd4bf" stroke-width="1.5"/>
-  <text x="830" y="96" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" font-weight="600" fill="#f0f6fc">Windows</text>
-  <text x="920" y="96" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="15" fill="#2dd4bf">colemak-krw (Rust TSF)</text>
+  <text x="830" y="96" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" font-weight="600" fill="#f0f6fc">Windows</text>
+  <text x="920" y="96" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="15" fill="#2dd4bf">colemak-krw (Rust TSF)</text>
 
   <rect x="808" y="126" width="352" height="52" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-  <text x="830" y="158" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" font-weight="600" fill="#f0f6fc">Linux</text>
-  <text x="920" y="158" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="15" fill="#8b949e">xkb + kime / fcitx5</text>
+  <text x="830" y="158" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" font-weight="600" fill="#f0f6fc">Linux</text>
+  <text x="920" y="158" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="15" fill="#8b949e">xkb + kime / fcitx5</text>
 
   <rect x="808" y="188" width="352" height="52" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-  <text x="830" y="220" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' font-size="16" font-weight="600" fill="#f0f6fc">macOS</text>
-  <text x="920" y="220" font-family='ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' font-size="15" fill="#8b949e">.keylayout + Karabiner</text>
+  <text x="830" y="220" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif' font-size="16" font-weight="600" fill="#f0f6fc">macOS</text>
+  <text x="920" y="220" font-family='ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace' font-size="15" fill="#8b949e">.keylayout + Karabiner</text>
 </svg>
