@@ -1,0 +1,564 @@
+{
+  "$schema": "./colemakp.schema.json",
+  "name": "colemakp",
+  "title": "Colemak for Programmers",
+  "version": "1.0.0",
+  "base_layout": "colemak",
+  "geometry": "ANSI-104",
+  "layers": ["base", "shift"],
+  "altgr": null,
+  "summary": {
+    "total_keys": 47,
+    "unchanged_from_qwerty": 17,
+    "colemak_remapped": 17,
+    "colemakp_swapped": 13
+  },
+  "keys": [
+    {
+      "code": "Backquote",
+      "hid": "0x35",
+      "scancode": "0x29",
+      "row": 1,
+      "col": 1,
+      "qwerty": { "base": "`", "shift": "~" },
+      "colemak": { "base": "`", "shift": "~" },
+      "colemakp": { "base": "~", "shift": "`" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit1",
+      "hid": "0x1e",
+      "scancode": "0x02",
+      "row": 1,
+      "col": 2,
+      "qwerty": { "base": "1", "shift": "!" },
+      "colemak": { "base": "1", "shift": "!" },
+      "colemakp": { "base": "!", "shift": "1" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit2",
+      "hid": "0x1f",
+      "scancode": "0x03",
+      "row": 1,
+      "col": 3,
+      "qwerty": { "base": "2", "shift": "@" },
+      "colemak": { "base": "2", "shift": "@" },
+      "colemakp": { "base": "@", "shift": "2" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit3",
+      "hid": "0x20",
+      "scancode": "0x04",
+      "row": 1,
+      "col": 4,
+      "qwerty": { "base": "3", "shift": "#" },
+      "colemak": { "base": "3", "shift": "#" },
+      "colemakp": { "base": "#", "shift": "3" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit4",
+      "hid": "0x21",
+      "scancode": "0x05",
+      "row": 1,
+      "col": 5,
+      "qwerty": { "base": "4", "shift": "$" },
+      "colemak": { "base": "4", "shift": "$" },
+      "colemakp": { "base": "$", "shift": "4" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit5",
+      "hid": "0x22",
+      "scancode": "0x06",
+      "row": 1,
+      "col": 6,
+      "qwerty": { "base": "5", "shift": "%" },
+      "colemak": { "base": "5", "shift": "%" },
+      "colemakp": { "base": "%", "shift": "5" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit6",
+      "hid": "0x23",
+      "scancode": "0x07",
+      "row": 1,
+      "col": 7,
+      "qwerty": { "base": "6", "shift": "^" },
+      "colemak": { "base": "6", "shift": "^" },
+      "colemakp": { "base": "^", "shift": "6" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit7",
+      "hid": "0x24",
+      "scancode": "0x08",
+      "row": 1,
+      "col": 8,
+      "qwerty": { "base": "7", "shift": "&" },
+      "colemak": { "base": "7", "shift": "&" },
+      "colemakp": { "base": "&", "shift": "7" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit8",
+      "hid": "0x25",
+      "scancode": "0x09",
+      "row": 1,
+      "col": 9,
+      "qwerty": { "base": "8", "shift": "*" },
+      "colemak": { "base": "8", "shift": "*" },
+      "colemakp": { "base": "*", "shift": "8" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit9",
+      "hid": "0x26",
+      "scancode": "0x0a",
+      "row": 1,
+      "col": 10,
+      "qwerty": { "base": "9", "shift": "(" },
+      "colemak": { "base": "9", "shift": "(" },
+      "colemakp": { "base": "(", "shift": "9" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Digit0",
+      "hid": "0x27",
+      "scancode": "0x0b",
+      "row": 1,
+      "col": 11,
+      "qwerty": { "base": "0", "shift": ")" },
+      "colemak": { "base": "0", "shift": ")" },
+      "colemakp": { "base": ")", "shift": "0" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Minus",
+      "hid": "0x2d",
+      "scancode": "0x0c",
+      "row": 1,
+      "col": 12,
+      "qwerty": { "base": "-", "shift": "_" },
+      "colemak": { "base": "-", "shift": "_" },
+      "colemakp": { "base": "-", "shift": "_" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "Equal",
+      "hid": "0x2e",
+      "scancode": "0x0d",
+      "row": 1,
+      "col": 13,
+      "qwerty": { "base": "=", "shift": "+" },
+      "colemak": { "base": "=", "shift": "+" },
+      "colemakp": { "base": "=", "shift": "+" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyQ",
+      "hid": "0x14",
+      "scancode": "0x10",
+      "row": 2,
+      "col": 1,
+      "qwerty": { "base": "q", "shift": "Q" },
+      "colemak": { "base": "q", "shift": "Q" },
+      "colemakp": { "base": "q", "shift": "Q" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyW",
+      "hid": "0x1a",
+      "scancode": "0x11",
+      "row": 2,
+      "col": 2,
+      "qwerty": { "base": "w", "shift": "W" },
+      "colemak": { "base": "w", "shift": "W" },
+      "colemakp": { "base": "w", "shift": "W" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyE",
+      "hid": "0x08",
+      "scancode": "0x12",
+      "row": 2,
+      "col": 3,
+      "qwerty": { "base": "e", "shift": "E" },
+      "colemak": { "base": "f", "shift": "F" },
+      "colemakp": { "base": "f", "shift": "F" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyR",
+      "hid": "0x15",
+      "scancode": "0x13",
+      "row": 2,
+      "col": 4,
+      "qwerty": { "base": "r", "shift": "R" },
+      "colemak": { "base": "p", "shift": "P" },
+      "colemakp": { "base": "p", "shift": "P" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyT",
+      "hid": "0x17",
+      "scancode": "0x14",
+      "row": 2,
+      "col": 5,
+      "qwerty": { "base": "t", "shift": "T" },
+      "colemak": { "base": "g", "shift": "G" },
+      "colemakp": { "base": "g", "shift": "G" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyY",
+      "hid": "0x1c",
+      "scancode": "0x15",
+      "row": 2,
+      "col": 6,
+      "qwerty": { "base": "y", "shift": "Y" },
+      "colemak": { "base": "j", "shift": "J" },
+      "colemakp": { "base": "j", "shift": "J" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyU",
+      "hid": "0x18",
+      "scancode": "0x16",
+      "row": 2,
+      "col": 7,
+      "qwerty": { "base": "u", "shift": "U" },
+      "colemak": { "base": "l", "shift": "L" },
+      "colemakp": { "base": "l", "shift": "L" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyI",
+      "hid": "0x0c",
+      "scancode": "0x17",
+      "row": 2,
+      "col": 8,
+      "qwerty": { "base": "i", "shift": "I" },
+      "colemak": { "base": "u", "shift": "U" },
+      "colemakp": { "base": "u", "shift": "U" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyO",
+      "hid": "0x12",
+      "scancode": "0x18",
+      "row": 2,
+      "col": 9,
+      "qwerty": { "base": "o", "shift": "O" },
+      "colemak": { "base": "y", "shift": "Y" },
+      "colemakp": { "base": "y", "shift": "Y" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyP",
+      "hid": "0x13",
+      "scancode": "0x19",
+      "row": 2,
+      "col": 10,
+      "qwerty": { "base": "p", "shift": "P" },
+      "colemak": { "base": ";", "shift": ":" },
+      "colemakp": { "base": ";", "shift": ":" },
+      "origin": "colemak"
+    },
+    {
+      "code": "BracketLeft",
+      "hid": "0x2f",
+      "scancode": "0x1a",
+      "row": 2,
+      "col": 11,
+      "qwerty": { "base": "[", "shift": "{" },
+      "colemak": { "base": "[", "shift": "{" },
+      "colemakp": { "base": "{", "shift": "[" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "BracketRight",
+      "hid": "0x30",
+      "scancode": "0x1b",
+      "row": 2,
+      "col": 12,
+      "qwerty": { "base": "]", "shift": "}" },
+      "colemak": { "base": "]", "shift": "}" },
+      "colemakp": { "base": "}", "shift": "]" },
+      "origin": "colemakp_swap"
+    },
+    {
+      "code": "Backslash",
+      "hid": "0x31",
+      "scancode": "0x2b",
+      "row": 2,
+      "col": 13,
+      "qwerty": { "base": "\\", "shift": "|" },
+      "colemak": { "base": "\\", "shift": "|" },
+      "colemakp": { "base": "\\", "shift": "|" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyA",
+      "hid": "0x04",
+      "scancode": "0x1e",
+      "row": 3,
+      "col": 1,
+      "qwerty": { "base": "a", "shift": "A" },
+      "colemak": { "base": "a", "shift": "A" },
+      "colemakp": { "base": "a", "shift": "A" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyS",
+      "hid": "0x16",
+      "scancode": "0x1f",
+      "row": 3,
+      "col": 2,
+      "qwerty": { "base": "s", "shift": "S" },
+      "colemak": { "base": "r", "shift": "R" },
+      "colemakp": { "base": "r", "shift": "R" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyD",
+      "hid": "0x07",
+      "scancode": "0x20",
+      "row": 3,
+      "col": 3,
+      "qwerty": { "base": "d", "shift": "D" },
+      "colemak": { "base": "s", "shift": "S" },
+      "colemakp": { "base": "s", "shift": "S" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyF",
+      "hid": "0x09",
+      "scancode": "0x21",
+      "row": 3,
+      "col": 4,
+      "qwerty": { "base": "f", "shift": "F" },
+      "colemak": { "base": "t", "shift": "T" },
+      "colemakp": { "base": "t", "shift": "T" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyG",
+      "hid": "0x0a",
+      "scancode": "0x22",
+      "row": 3,
+      "col": 5,
+      "qwerty": { "base": "g", "shift": "G" },
+      "colemak": { "base": "d", "shift": "D" },
+      "colemakp": { "base": "d", "shift": "D" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyH",
+      "hid": "0x0b",
+      "scancode": "0x23",
+      "row": 3,
+      "col": 6,
+      "qwerty": { "base": "h", "shift": "H" },
+      "colemak": { "base": "h", "shift": "H" },
+      "colemakp": { "base": "h", "shift": "H" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyJ",
+      "hid": "0x0d",
+      "scancode": "0x24",
+      "row": 3,
+      "col": 7,
+      "qwerty": { "base": "j", "shift": "J" },
+      "colemak": { "base": "n", "shift": "N" },
+      "colemakp": { "base": "n", "shift": "N" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyK",
+      "hid": "0x0e",
+      "scancode": "0x25",
+      "row": 3,
+      "col": 8,
+      "qwerty": { "base": "k", "shift": "K" },
+      "colemak": { "base": "e", "shift": "E" },
+      "colemakp": { "base": "e", "shift": "E" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyL",
+      "hid": "0x0f",
+      "scancode": "0x26",
+      "row": 3,
+      "col": 9,
+      "qwerty": { "base": "l", "shift": "L" },
+      "colemak": { "base": "i", "shift": "I" },
+      "colemakp": { "base": "i", "shift": "I" },
+      "origin": "colemak"
+    },
+    {
+      "code": "Semicolon",
+      "hid": "0x33",
+      "scancode": "0x27",
+      "row": 3,
+      "col": 10,
+      "qwerty": { "base": ";", "shift": ":" },
+      "colemak": { "base": "o", "shift": "O" },
+      "colemakp": { "base": "o", "shift": "O" },
+      "origin": "colemak"
+    },
+    {
+      "code": "Quote",
+      "hid": "0x34",
+      "scancode": "0x28",
+      "row": 3,
+      "col": 11,
+      "qwerty": { "base": "'", "shift": "\"" },
+      "colemak": { "base": "'", "shift": "\"" },
+      "colemakp": { "base": "'", "shift": "\"" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyZ",
+      "hid": "0x1d",
+      "scancode": "0x2c",
+      "row": 4,
+      "col": 1,
+      "qwerty": { "base": "z", "shift": "Z" },
+      "colemak": { "base": "z", "shift": "Z" },
+      "colemakp": { "base": "z", "shift": "Z" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyX",
+      "hid": "0x1b",
+      "scancode": "0x2d",
+      "row": 4,
+      "col": 2,
+      "qwerty": { "base": "x", "shift": "X" },
+      "colemak": { "base": "x", "shift": "X" },
+      "colemakp": { "base": "x", "shift": "X" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyC",
+      "hid": "0x06",
+      "scancode": "0x2e",
+      "row": 4,
+      "col": 3,
+      "qwerty": { "base": "c", "shift": "C" },
+      "colemak": { "base": "c", "shift": "C" },
+      "colemakp": { "base": "c", "shift": "C" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyV",
+      "hid": "0x19",
+      "scancode": "0x2f",
+      "row": 4,
+      "col": 4,
+      "qwerty": { "base": "v", "shift": "V" },
+      "colemak": { "base": "v", "shift": "V" },
+      "colemakp": { "base": "v", "shift": "V" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyB",
+      "hid": "0x05",
+      "scancode": "0x30",
+      "row": 4,
+      "col": 5,
+      "qwerty": { "base": "b", "shift": "B" },
+      "colemak": { "base": "b", "shift": "B" },
+      "colemakp": { "base": "b", "shift": "B" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "KeyN",
+      "hid": "0x11",
+      "scancode": "0x31",
+      "row": 4,
+      "col": 6,
+      "qwerty": { "base": "n", "shift": "N" },
+      "colemak": { "base": "k", "shift": "K" },
+      "colemakp": { "base": "k", "shift": "K" },
+      "origin": "colemak"
+    },
+    {
+      "code": "KeyM",
+      "hid": "0x10",
+      "scancode": "0x32",
+      "row": 4,
+      "col": 7,
+      "qwerty": { "base": "m", "shift": "M" },
+      "colemak": { "base": "m", "shift": "M" },
+      "colemakp": { "base": "m", "shift": "M" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "Comma",
+      "hid": "0x36",
+      "scancode": "0x33",
+      "row": 4,
+      "col": 8,
+      "qwerty": { "base": ",", "shift": "<" },
+      "colemak": { "base": ",", "shift": "<" },
+      "colemakp": { "base": ",", "shift": "<" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "Period",
+      "hid": "0x37",
+      "scancode": "0x34",
+      "row": 4,
+      "col": 9,
+      "qwerty": { "base": ".", "shift": ">" },
+      "colemak": { "base": ".", "shift": ">" },
+      "colemakp": { "base": ".", "shift": ">" },
+      "origin": "unchanged"
+    },
+    {
+      "code": "Slash",
+      "hid": "0x38",
+      "scancode": "0x35",
+      "row": 4,
+      "col": 10,
+      "qwerty": { "base": "/", "shift": "?" },
+      "colemak": { "base": "/", "shift": "?" },
+      "colemakp": { "base": "/", "shift": "?" },
+      "origin": "unchanged"
+    }
+  ],
+  "extensions": {
+    "capslock_as_backspace": {
+      "status": "optional",
+      "recommended": true,
+      "physical_key": {
+        "code": "CapsLock",
+        "hid": "0x39",
+        "scancode": "0x3a"
+      },
+      "base": "Backspace",
+      "shift": "CapsLock",
+      "notes": "Follows standard Colemak ergonomics; implementations should expose this as a toggle."
+    },
+    "shortcut_mapping": {
+      "status": "optional",
+      "options": ["colemak", "qwerty"],
+      "default": "colemak",
+      "notes": "Policy for Ctrl/Alt/Win modifier chords."
+    },
+    "korean_dubeolsik_toggle": {
+      "status": "optional",
+      "toggle_key": {
+        "code": "AltRight",
+        "hid": "0xe6",
+        "scancode": "0xe038"
+      },
+      "notes": "Designed without an AltGr layer so Right Alt remains free for IME Hangul/English toggling."
+    }
+  }
+}

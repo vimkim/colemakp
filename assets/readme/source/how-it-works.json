@@ -1,0 +1,53 @@
+{
+  "type": "dataflow",
+  "title": "colemakp SSOT dataflow",
+  "columns": [
+    {
+      "id": "ssot",
+      "label": "SINGLE SOURCE OF TRUTH",
+      "nodes": [
+        {
+          "id": "spec-json",
+          "title": "spec/colemakp.json",
+          "details": [
+            "47 ANSI-104 printable keys",
+            "Base + Shift layers, AltGr: null",
+            "Validated by spec/colemakp.schema.json and spec/SPEC.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tooling",
+      "label": "VALIDATION & ASSETS",
+      "nodes": [
+        {
+          "id": "validator",
+          "title": "scripts/validate_spec.py",
+          "details": ["94-char ASCII bijection, SVG purity, README parity"]
+        },
+        {
+          "id": "generator",
+          "title": "scripts/generate_layout_svg.py",
+          "details": ["assets/readme/layout-light.svg", "assets/readme/layout-dark.svg"]
+        }
+      ]
+    },
+    {
+      "id": "targets",
+      "label": "OS IMPLEMENTATIONS",
+      "nodes": [
+        { "id": "windows", "title": "Windows", "details": ["vimkim/colemak-krw (Rust TSF IME)"] },
+        { "id": "linux", "title": "Linux", "details": ["xkb + kime / fcitx5 (planned)"] },
+        { "id": "macos", "title": "macOS", "details": [".keylayout + Karabiner (planned)"] }
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "spec-json", "to": "validator" },
+    { "from": "spec-json", "to": "generator" },
+    { "from": "validator", "to": "windows" },
+    { "from": "validator", "to": "linux" },
+    { "from": "validator", "to": "macos" }
+  ]
+}

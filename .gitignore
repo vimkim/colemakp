@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+assets/readme/source/*.finalize*.json
+assets/readme/source/*.delivery.json
+.archify/

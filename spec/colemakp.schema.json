@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/vimkim/colemakp/main/spec/colemakp.schema.json",
+  "title": "colemakp Keyboard Layout Specification",
+  "description": "Schema for the OS-agnostic colemakp ANSI-104 keyboard layout SSOT.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "name",
+    "title",
+    "version",
+    "base_layout",
+    "geometry",
+    "layers",
+    "altgr",
+    "summary",
+    "keys",
+    "extensions"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "const": "colemakp" },
+    "title": { "type": "string", "minLength": 1 },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "base_layout": { "type": "string", "const": "colemak" },
+    "geometry": { "type": "string", "const": "ANSI-104" },
+    "layers": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["base", "shift"] },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "altgr": { "type": "null" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_keys",
+        "unchanged_from_qwerty",
+        "colemak_remapped",
+        "colemakp_swapped"
+      ],
+      "properties": {
+        "total_keys": { "type": "integer", "const": 47 },
+        "unchanged_from_qwerty": { "type": "integer", "minimum": 0 },
+        "colemak_remapped": { "type": "integer", "minimum": 0 },
+        "colemakp_swapped": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "keys": {
+      "type": "array",
+      "minItems": 47,
+      "maxItems": 47,
+      "items": { "$ref": "#/$defs/keyEntry" }
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capslock_as_backspace",
+        "shortcut_mapping",
+        "korean_dubeolsik_toggle"
+      ],
+      "properties": {
+        "capslock_as_backspace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "recommended",
+            "physical_key",
+            "base",
+            "shift",
+            "notes"
+          ],
+          "properties": {
+            "status": { "type": "string", "enum": ["optional", "required"] },
+            "recommended": { "type": "boolean" },
+            "physical_key": { "$ref": "#/$defs/physicalKeyRef" },
+            "base": { "type": "string", "minLength": 1 },
+            "shift": { "type": "string", "minLength": 1 },
+            "notes": { "type": "string" }
+          }
+        },
+        "shortcut_mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "options", "default", "notes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["optional", "required"] },
+            "options": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["colemak", "qwerty"] },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "default": { "type": "string", "enum": ["colemak", "qwerty"] },
+            "notes": { "type": "string" }
+          }
+        },
+        "korean_dubeolsik_toggle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "toggle_key", "notes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["optional", "required"] },
+            "toggle_key": { "$ref": "#/$defs/physicalKeyRef" },
+            "notes": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hexCode": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{2,4}$"
+    },
+    "layerPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "shift"],
+      "properties": {
+        "base": { "type": "string", "minLength": 1, "maxLength": 1 },
+        "shift": { "type": "string", "minLength": 1, "maxLength": 1 }
+      }
+    },
+    "physicalKeyRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "hid", "scancode"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "hid": { "$ref": "#/$defs/hexCode" },
+        "scancode": { "$ref": "#/$defs/hexCode" }
+      }
+    },
+    "keyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "hid",
+        "scancode",
+        "row",
+        "col",
+        "qwerty",
+        "colemak",
+        "colemakp",
+        "origin"
+      ],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "hid": { "$ref": "#/$defs/hexCode" },
+        "scancode": { "$ref": "#/$defs/hexCode" },
+        "row": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "col": { "type": "integer", "minimum": 1, "maximum": 13 },
+        "qwerty": { "$ref": "#/$defs/layerPair" },
+        "colemak": { "$ref": "#/$defs/layerPair" },
+        "colemakp": { "$ref": "#/$defs/layerPair" },
+        "origin": {
+          "type": "string",
+          "enum": ["unchanged", "colemak", "colemakp_swap"]
+        }
+      }
+    }
+  }
+}
