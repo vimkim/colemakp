@@ -56,10 +56,10 @@ python scripts/generate_layout_svg.py --check
 
 | 플랫폼 | 대상 | 상태 |
 | --- | --- | --- |
-| Windows | [vimkim/colemak-krw](https://github.com/vimkim/colemak-krw) (한글 두벌식 포함 Rust 네이티브 TSF IME) | 초기 스캐폴드 |
+| Windows | [vimkim/colemak-krw](https://github.com/vimkim/colemak-krw) (한글 두벌식 포함 4-변형 불변 Rust TSF IME DLL) | 동작 중 (`main`) |
 | Windows (레거시) | MSKLC 인스톨러 바이너리 (`v0.1.0-msklc` 태그) | 보관됨 |
-| Linux | `xkb` 커스텀 레이아웃 + `kime` 또는 `fcitx5` | 예정 |
-| macOS | `.keylayout` + Karabiner-Elements | 예정 |
+| Linux | `xkb` 커스텀 레이아웃 + `kime` 또는 `fcitx5` ([issue #1](https://github.com/vimkim/colemakp/issues/1), 가칭 `colemakp-krl`) | 예정 |
+| macOS | `.keylayout` + Karabiner-Elements ([issue #2](https://github.com/vimkim/colemakp/issues/2), 가칭 `colemakp-kra`) | 예정 |
 
 ## 저장소 구조
 
