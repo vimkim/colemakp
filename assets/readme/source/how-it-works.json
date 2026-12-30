@@ -1,53 +1,245 @@
 {
-  "type": "dataflow",
-  "title": "colemakp SSOT dataflow",
-  "columns": [
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "colemakp SSOT dataflow",
+    "locale": "en",
+    "output": ".archify/readme/how-it-works.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vimkim/colemakp",
+      "provider": "github",
+      "revision": "df703f0c7e10eb3793d208239cf29fc5ab4d26bc"
+    }
+  },
+  "stages": [
+    {
+      "label": "SSOT"
+    },
+    {
+      "label": "Validate & Render"
+    },
+    {
+      "label": "Global Targets"
+    },
+    {
+      "label": "Korean IME Repos"
+    }
+  ],
+  "nodes": [
     {
       "id": "ssot",
-      "label": "SINGLE SOURCE OF TRUTH",
-      "nodes": [
+      "type": "database",
+      "label": "spec/colemakp.json",
+      "sublabel": "47 ANSI-104 keys, AltGr: null",
+      "stage": 0,
+      "sources": [
         {
-          "id": "spec-json",
-          "title": "spec/colemakp.json",
-          "details": [
-            "47 ANSI-104 printable keys",
-            "Base + Shift layers, AltGr: null",
-            "Validated by spec/colemakp.schema.json and spec/SPEC.md"
-          ]
+          "path": "spec/colemakp.json",
+          "line": 1,
+          "end_line": 25,
+          "label": "SSOT header"
         }
       ]
     },
     {
-      "id": "tooling",
-      "label": "VALIDATION & ASSETS",
-      "nodes": [
+      "id": "validator",
+      "type": "security",
+      "label": "validate_spec.py",
+      "sublabel": "94-ASCII bijection + parity",
+      "stage": 1,
+      "sources": [
         {
-          "id": "validator",
-          "title": "scripts/validate_spec.py",
-          "details": ["94-char ASCII bijection, SVG purity, README parity"]
+          "path": "scripts/validate_spec.py",
+          "line": 26,
+          "end_line": 148,
+          "label": "validate_spec"
+        }
+      ]
+    },
+    {
+      "id": "svg_gen",
+      "type": "backend",
+      "label": "generate_layout_svg.py",
+      "sublabel": "layout-{light,dark}.svg",
+      "stage": 1,
+      "sources": [
+        {
+          "path": "scripts/generate_layout_svg.py",
+          "line": 48,
+          "end_line": 174,
+          "label": "render_svg"
+        }
+      ]
+    },
+    {
+      "id": "win_global",
+      "type": "frontend",
+      "label": "implementations/windows",
+      "sublabel": "KbdLayerDescriptor DLLs (en-US)",
+      "stage": 2,
+      "sources": [
+        {
+          "path": "implementations/windows/generate_kbd.py",
+          "line": 229,
+          "end_line": 363,
+          "label": "render_c"
         },
         {
-          "id": "generator",
-          "title": "scripts/generate_layout_svg.py",
-          "details": ["assets/readme/layout-light.svg", "assets/readme/layout-dark.svg"]
+          "path": "implementations/windows/verify_dll.py",
+          "line": 92,
+          "end_line": 167,
+          "label": "verify_x64_runtime"
         }
       ]
     },
     {
-      "id": "targets",
-      "label": "OS IMPLEMENTATIONS",
-      "nodes": [
-        { "id": "windows", "title": "Windows", "details": ["vimkim/colemak-krw (Rust TSF IME)"] },
-        { "id": "linux", "title": "Linux", "details": ["xkb + kime / fcitx5 (planned)"] },
-        { "id": "macos", "title": "macOS", "details": [".keylayout + Karabiner (planned)"] }
+      "id": "linux_global",
+      "type": "frontend",
+      "label": "implementations/linux",
+      "sublabel": "Pure XKB basic / caps_bksp",
+      "stage": 2,
+      "sources": [
+        {
+          "path": "implementations/linux/generate_xkb.py",
+          "line": 100,
+          "end_line": 137,
+          "label": "render_symbols"
+        },
+        {
+          "path": "implementations/linux/verify.py",
+          "line": 57,
+          "end_line": 91,
+          "label": "verify_variant"
+        }
+      ]
+    },
+    {
+      "id": "kr_win",
+      "type": "external",
+      "label": "vimkim/colemak-hangul-win",
+      "sublabel": "Rust TSF IME + Right Alt",
+      "stage": 3,
+      "sources": [
+        {
+          "path": "spec/SPEC.md",
+          "line": 96,
+          "end_line": 115,
+          "label": "Optional extensions"
+        }
+      ]
+    },
+    {
+      "id": "kr_linux",
+      "type": "external",
+      "label": "vimkim/colemak-hangul-linux",
+      "sublabel": "XKB + fcitx5 / kime + Right Alt",
+      "stage": 3,
+      "sources": [
+        {
+          "path": "spec/SPEC.md",
+          "line": 96,
+          "end_line": 115,
+          "label": "Optional extensions"
+        }
       ]
     }
   ],
-  "edges": [
-    { "from": "spec-json", "to": "validator" },
-    { "from": "spec-json", "to": "generator" },
-    { "from": "validator", "to": "windows" },
-    { "from": "validator", "to": "linux" },
-    { "from": "validator", "to": "macos" }
+  "flows": [
+    {
+      "id": "ssot-val",
+      "from": "ssot",
+      "to": "validator",
+      "label": "schema + bijection",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "scripts/validate_spec.py",
+          "line": 26,
+          "end_line": 148
+        }
+      ]
+    },
+    {
+      "id": "ssot-svg",
+      "from": "ssot",
+      "to": "svg_gen",
+      "label": "47 keycaps",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "scripts/generate_layout_svg.py",
+          "line": 48,
+          "end_line": 174
+        }
+      ]
+    },
+    {
+      "id": "val-win",
+      "from": "validator",
+      "to": "win_global",
+      "label": "C + KLC sources",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "implementations/windows/generate_kbd.py",
+          "line": 229,
+          "end_line": 363
+        }
+      ]
+    },
+    {
+      "id": "val-linux",
+      "from": "validator",
+      "to": "linux_global",
+      "label": "XKB + evdev.xml",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "implementations/linux/generate_xkb.py",
+          "line": 100,
+          "end_line": 137
+        }
+      ]
+    },
+    {
+      "id": "val-kr-win",
+      "from": "validator",
+      "to": "kr_win",
+      "label": "vendored SSOT",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "spec/SPEC.md",
+          "line": 96,
+          "end_line": 115
+        }
+      ]
+    },
+    {
+      "id": "val-kr-linux",
+      "from": "validator",
+      "to": "kr_linux",
+      "label": "vendored SSOT",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "spec/SPEC.md",
+          "line": 96,
+          "end_line": 115
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Global vs Korean IME Split",
+      "items": [
+        "implementations/{windows,linux} serve global en-US users with no Right-Alt Hangul binding",
+        "Both global targets provide unmapped CapsLock and CapsLock -> Backspace variants",
+        "Korean Right-Alt Dubeolsik IMEs live in colemak-hangul-win and colemak-hangul-linux"
+      ]
+    }
   ]
 }

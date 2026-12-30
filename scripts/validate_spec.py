@@ -141,10 +141,10 @@ def validate_svgs() -> None:
     forbidden_substrings = (
         "<script",
         "<foreignObject",
+        "<image",
         "linearGradient",
         "radialGradient",
         "filter=",
-        "https://",
         "@import",
     )
 
@@ -166,10 +166,11 @@ def validate_svgs() -> None:
             if needle in text:
                 fail(f"{svg_path.relative_to(ROOT)}: forbidden SVG feature {needle!r}")
 
-        # Allow only the SVG XML namespace http://www.w3.org/2000/svg
-        for match in re.finditer(r"http://[^\s\"']+", text):
-            if match.group(0) != "http://www.w3.org/2000/svg":
-                fail(f"{svg_path.relative_to(ROOT)}: forbidden URL {match.group(0)!r}")
+        # Reject any network fetch references while allowing font license URLs in CSS/metadata comments.
+        for match in re.finditer(r"""(?:href|src|url)\s*(?:=|\()\s*["']?(https?://[^\s"')>]+)""", text):
+            url = match.group(1)
+            if url != "http://www.w3.org/2000/svg":
+                fail(f"{svg_path.relative_to(ROOT)}: forbidden external fetch URL {url!r}")
 
     print(f"OK: {len(svgs)} SVGs pass XML, accessibility, and purity checks")
 
