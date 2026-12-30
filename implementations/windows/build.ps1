@@ -47,7 +47,7 @@ function Invoke-MsvcBuild {
         $objFile = Join-Path $objDir "$name.obj"
         $dllFile = Join-Path $outDir "$name.dll"
         $cmds += "cl.exe /nologo /O2 /GS- /Zl /TC /W4 /WX $ExtraCFlags /I`"$srcDir`" /Fo`"$objFile`" /c `"$cFile`""
-        $cmds += "link.exe /nologo /DLL /NOENTRY /OPT:REF /OPT:ICF /DEF:`"$defFile`" /OUT:`"$dllFile`" `"$objFile`""
+        $cmds += "link.exe /nologo /DLL /NOENTRY /SUBSYSTEM:NATIVE /RELEASE /DEBUG:NONE /MERGE:.edata=.data /MERGE:.rdata=.data /MERGE:.text=.data /SECTION:.data,ER /OPT:REF /OPT:ICF /DEF:`"$defFile`" /OUT:`"$dllFile`" `"$objFile`""
     }
 
     $batPath = Join-Path $objDir "build_$OutSubdir.cmd"

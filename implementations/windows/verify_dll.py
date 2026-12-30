@@ -16,7 +16,7 @@ SPEC_PATH = ROOT / "spec" / "colemakp.json"
 WIN_DIR = Path(__file__).resolve().parent
 
 
-def get_pe_exports(path: Path) -> set[str]:
+def get_pe_info(path: Path) -> dict:
     data = path.read_bytes()
     pe_off = struct.unpack_from("<I", data, 0x3C)[0]
     if data[pe_off : pe_off + 4] != b"PE\x00\x00":
@@ -33,16 +33,19 @@ def get_pe_exports(path: Path) -> set[str]:
     else:
         raise ValueError(f"{path}: unexpected PE magic {magic:#x}")
 
+    checksum = struct.unpack_from("<I", data, opt_off + 64)[0]
+    subsystem = struct.unpack_from("<H", data, opt_off + 68)[0]
     exp_rva, exp_size = struct.unpack_from("<II", data, exp_dir_off)
-    if exp_rva == 0 or exp_size == 0:
-        return set()
 
     sec_off = opt_off + opt_size
     sections = []
+    section_names: list[str] = []
     for i in range(num_sec):
         s = sec_off + i * 40
+        sec_name = data[s : s + 8].rstrip(b"\x00").decode("ascii", "replace")
         vsize, va, raw_size, raw_ptr = struct.unpack_from("<IIII", data, s + 8)
         sections.append((va, vsize, raw_ptr, raw_size))
+        section_names.append(sec_name)
 
     def rva_to_off(rva: int) -> int:
         for va, vsize, raw_ptr, raw_size in sections:
@@ -50,17 +53,38 @@ def get_pe_exports(path: Path) -> set[str]:
                 return raw_ptr + (rva - va)
         raise ValueError(f"RVA {rva:#x} not in sections")
 
-    exp_off = rva_to_off(exp_rva)
-    num_names = struct.unpack_from("<I", data, exp_off + 24)[0]
-    names_rva = struct.unpack_from("<I", data, exp_off + 32)[0]
-    names_off = rva_to_off(names_rva)
     names: set[str] = set()
-    for i in range(num_names):
-        nrva = struct.unpack_from("<I", data, names_off + i * 4)[0]
-        noff = rva_to_off(nrva)
-        end = data.index(b"\x00", noff)
-        names.add(data[noff:end].decode("ascii"))
-    return names
+    if exp_rva != 0 and exp_size != 0:
+        exp_off = rva_to_off(exp_rva)
+        num_names = struct.unpack_from("<I", data, exp_off + 24)[0]
+        names_rva = struct.unpack_from("<I", data, exp_off + 32)[0]
+        names_off = rva_to_off(names_rva)
+        for i in range(num_names):
+            nrva = struct.unpack_from("<I", data, names_off + i * 4)[0]
+            noff = rva_to_off(nrva)
+            end = data.index(b"\x00", noff)
+            names.add(data[noff:end].decode("ascii"))
+    return {
+        "exports": names,
+        "subsystem": subsystem,
+        "checksum": checksum,
+        "sections": section_names,
+    }
+
+
+def verify_pe_native(path: Path) -> set[str]:
+    info = get_pe_info(path)
+    if "KbdLayerDescriptor" not in info["exports"]:
+        raise AssertionError(f"{path} missing KbdLayerDescriptor export ({info['exports']})")
+    if info["subsystem"] != 1:
+        raise AssertionError(
+            f"{path} PE Subsystem must be 1 (IMAGE_SUBSYSTEM_NATIVE), got {info['subsystem']}"
+        )
+    if info["checksum"] == 0:
+        raise AssertionError(f"{path} PE CheckSum must be non-zero (/RELEASE)")
+    if ".data" not in info["sections"]:
+        raise AssertionError(f"{path} missing .data section ({info['sections']})")
+    return info["exports"]
 
 
 if os.name == "nt":
@@ -87,6 +111,8 @@ if os.name == "nt":
             ("nLgMax", ctypes.c_ubyte),
             ("cbLgEntry", ctypes.c_ubyte),
             ("pLigature", ctypes.c_void_p),
+            ("dwType", ctypes.c_uint32),
+            ("dwSubType", ctypes.c_uint32),
         ]
 
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -116,6 +142,11 @@ def verify_x64_runtime(dll_path: Path, spec: dict, capslock_to_backspace: bool) 
 
         if kbd.fLocaleFlags & 0x00000001:
             raise AssertionError(f"{dll_path.name}: KLLF_ALTGR must not be set (fLocaleFlags={kbd.fLocaleFlags:#x})")
+
+        if (kbd.fLocaleFlags >> 16) != 1:
+            raise AssertionError(
+                f"{dll_path.name}: KBD_VERSION in fLocaleFlags high word must be 1 (fLocaleFlags={kbd.fLocaleFlags:#x})"
+            )
 
         if kbd.bMaxVSCtoVK <= 0x3A:
             raise AssertionError(f"{dll_path.name}: bMaxVSCtoVK={kbd.bMaxVSCtoVK} too small")
@@ -188,20 +219,14 @@ def main() -> int:
         if not x64_path.exists():
             print(f"FAIL: missing {x64_path}", file=sys.stderr)
             return 1
-        exports = get_pe_exports(x64_path)
-        if "KbdLayerDescriptor" not in exports:
-            print(f"FAIL: {x64_path} missing KbdLayerDescriptor export ({exports})", file=sys.stderr)
-            return 1
-        print(f"OK: x64/{dll_name} exports {sorted(exports)}")
+        exports = verify_pe_native(x64_path)
+        print(f"OK: x64/{dll_name} PE native (subsystem=1, checksum!=0, .data) exports {sorted(exports)}")
         verify_x64_runtime(x64_path, spec, caps_bksp)
 
         wow64_path = dist_wow64 / dll_name
         if wow64_path.exists():
-            w_exports = get_pe_exports(wow64_path)
-            if "KbdLayerDescriptor" not in w_exports:
-                print(f"FAIL: {wow64_path} missing KbdLayerDescriptor export ({w_exports})", file=sys.stderr)
-                return 1
-            print(f"OK: wow64/{dll_name} exports {sorted(w_exports)}")
+            w_exports = verify_pe_native(wow64_path)
+            print(f"OK: wow64/{dll_name} PE native (subsystem=1, checksum!=0, .data) exports {sorted(w_exports)}")
 
     return 0
 

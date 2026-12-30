@@ -4,6 +4,7 @@
 static const VK_TO_BIT aVkToBit[] = {
     { VK_SHIFT,   KBDSHIFT },
     { VK_CONTROL, KBDCTRL  },
+    { VK_MENU,    KBDALT   },
     { 0,          0        }
 };
 
@@ -177,10 +178,12 @@ static const KBDTABLES KbdTables = {
     (BYTE)(sizeof(ausVSCtoVK) / sizeof(ausVSCtoVK[0])),
     aE0VscToVk,
     aE1VscToVk,
-    0, /* fLocaleFlags: 0 (no AltGr) */
+    KLLF_VERSION, /* fLocaleFlags: MAKELONG(0, KBD_VERSION) (no AltGr) */
     0,
     0,
-    0
+    0,
+    0, /* dwType */
+    0  /* dwSubType */
 };
 
 const KBDTABLES * __stdcall KbdLayerDescriptor(void)

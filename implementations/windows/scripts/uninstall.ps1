@@ -15,52 +15,22 @@ $DllsByVariant = [ordered]@{
 
 $targets = if ($All) { @($DllsByVariant.Values) } else { @($DllsByVariant[$Variant]) }
 
-$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-$isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-
-if (-not $isAdmin) {
-    $pwshExe = (Get-Process -Id $PID).Path
-    $argList = @(
-        "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass",
-        "-File", "`"$PSCommandPath`"",
-        "-Variant", $Variant
-    )
-    if ($All) { $argList += "-All" }
-    if ($SkipUserList) { $argList += "-SkipUserList" }
-    $proc = Start-Process -FilePath $pwshExe -Verb RunAs -Wait -PassThru -ArgumentList $argList
-    if ($proc.ExitCode -ne 0) {
-        throw "Elevated uninstall failed with exit code $($proc.ExitCode)"
-    }
-    return
-}
-
 $layoutsKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layouts"
-$removedKlids = @()
 
-foreach ($dllName in $targets) {
-    Get-ChildItem -LiteralPath $layoutsKey | ForEach-Object {
-        $props = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue
-        if ($props.'Layout File' -eq $dllName) {
-            $removedKlids += $_.PSChildName
-            Remove-Item -LiteralPath $_.PSPath -Force
-            Write-Host "Removed registry layout $($_.PSChildName) ($dllName)"
-        }
-    }
-    foreach ($sysDir in @("System32", "SysWOW64")) {
-        $targetDll = Join-Path $env:SystemRoot "$sysDir\$dllName"
-        if (Test-Path -LiteralPath $targetDll) {
-            Remove-Item -LiteralPath $targetDll -Force -ErrorAction SilentlyContinue
-            Write-Host "Removed $targetDll"
-        }
+$matchingKlids = @()
+Get-ChildItem -LiteralPath $layoutsKey | ForEach-Object {
+    $props = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue
+    if ($targets -contains $props.'Layout File') {
+        $matchingKlids += $_.PSChildName
     }
 }
 
-if (-not $SkipUserList -and $removedKlids.Count -gt 0) {
+if (-not $SkipUserList -and $matchingKlids.Count -gt 0) {
     $langs = Get-WinUserLanguageList
     $en = $langs | Where-Object { $_.LanguageTag -eq "en-US" } | Select-Object -First 1
     if ($en) {
         $changed = $false
-        foreach ($klid in $removedKlids) {
+        foreach ($klid in $matchingKlids) {
             $tip = "0409:$klid"
             if ($en.InputMethodTips -contains $tip) {
                 [void]$en.InputMethodTips.Remove($tip)
@@ -70,6 +40,42 @@ if (-not $SkipUserList -and $removedKlids.Count -gt 0) {
         }
         if ($changed) {
             Set-WinUserLanguageList -LanguageList $langs -Force
+        }
+    }
+}
+
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+$isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if (-not $isAdmin) {
+    $pwshExe = (Get-Process -Id $PID).Path
+    $argList = @(
+        "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "`"$PSCommandPath`"",
+        "-Variant", $Variant,
+        "-SkipUserList"
+    )
+    if ($All) { $argList += "-All" }
+    $proc = Start-Process -FilePath $pwshExe -Verb RunAs -Wait -PassThru -ArgumentList $argList
+    if ($proc.ExitCode -ne 0) {
+        throw "Elevated uninstall failed with exit code $($proc.ExitCode)"
+    }
+    return
+}
+
+foreach ($dllName in $targets) {
+    Get-ChildItem -LiteralPath $layoutsKey | ForEach-Object {
+        $props = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue
+        if ($props.'Layout File' -eq $dllName) {
+            Remove-Item -LiteralPath $_.PSPath -Force
+            Write-Host "Removed registry layout $($_.PSChildName) ($dllName)"
+        }
+    }
+    foreach ($sysDir in @("System32", "SysWOW64")) {
+        $targetDll = Join-Path $env:SystemRoot "$sysDir\$dllName"
+        if (Test-Path -LiteralPath $targetDll) {
+            Remove-Item -LiteralPath $targetDll -Force -ErrorAction SilentlyContinue
+            Write-Host "Removed $targetDll"
         }
     }
 }

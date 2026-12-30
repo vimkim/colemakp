@@ -117,6 +117,7 @@ typedef unsigned int       DWORD;
 #define VK_RETURN    0x0D
 #define VK_SHIFT     0x10
 #define VK_CONTROL   0x11
+#define VK_MENU      0x12
 #define VK_CAPITAL   0x14
 #define VK_ESCAPE    0x1B
 #define VK_SPACE     0x20
@@ -140,6 +141,10 @@ typedef unsigned int       DWORD;
 
 #define KBDSHIFT     0x01
 #define KBDCTRL      0x02
+#define KBDALT       0x04
+
+#define KBD_VERSION  1
+#define KLLF_VERSION ((DWORD)KBD_VERSION << 16)
 
 typedef struct _VK_TO_BIT {
     BYTE Vk;
@@ -201,6 +206,8 @@ typedef struct _KBDTABLES {
     BYTE nLgMax;
     BYTE cbLgEntry;
     KBD_PTR(const void) pLigature;
+    DWORD dwType;
+    DWORD dwSubType;
 } KBDTABLES, *PKBDTABLES;
 
 #endif
@@ -253,6 +260,7 @@ def render_c(spec: dict, capslock_to_backspace: bool) -> str:
 static const VK_TO_BIT aVkToBit[] = {{
     {{ VK_SHIFT,   KBDSHIFT }},
     {{ VK_CONTROL, KBDCTRL  }},
+    {{ VK_MENU,    KBDALT   }},
     {{ 0,          0        }}
 }};
 
@@ -365,10 +373,12 @@ static const KBDTABLES KbdTables = {{
     (BYTE)(sizeof(ausVSCtoVK) / sizeof(ausVSCtoVK[0])),
     aE0VscToVk,
     aE1VscToVk,
-    0, /* fLocaleFlags: 0 (no AltGr) */
+    KLLF_VERSION, /* fLocaleFlags: MAKELONG(0, KBD_VERSION) (no AltGr) */
     0,
     0,
-    0
+    0,
+    0, /* dwType */
+    0  /* dwSubType */
 }};
 
 const KBDTABLES * __stdcall KbdLayerDescriptor(void)
