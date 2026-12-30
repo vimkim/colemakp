@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  spec-and-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install XKB compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y x11-xkb-utils
+
+      - name: Validate spec, SVGs, READMEs, and generated sources
+        run: |
+          python3 scripts/validate_spec.py
+          python3 scripts/generate_layout_svg.py --check
+          python3 implementations/linux/generate_xkb.py --check
+          python3 implementations/windows/generate_kbd.py --check
+
+      - name: Verify global Linux XKB variants
+        run: python3 implementations/linux/verify.py
+
+      - name: Test non-destructive Linux install and uninstall
+        run: |
+          tmp_cfg="$(mktemp -d)"
+          trap 'rm -rf "$tmp_cfg"' EXIT
+          mkdir -p "$tmp_cfg/xkb/rules"
+          printf '<xkbConfigRegistry version="1.1"><layoutList><layout><configItem><name>colemak_hangul</name></configItem></layout></layoutList></xkbConfigRegistry>\n' > "$tmp_cfg/xkb/rules/evdev.xml"
+          ./implementations/linux/install.sh --config-home "$tmp_cfg" --variant caps_bksp
+          grep -q "colemak_hangul" "$tmp_cfg/xkb/rules/evdev.xml"
+          grep -q "<name>colemakp</name>" "$tmp_cfg/xkb/rules/evdev.xml"
+          ./implementations/linux/install.sh --config-home "$tmp_cfg" --uninstall
+          grep -q "colemak_hangul" "$tmp_cfg/xkb/rules/evdev.xml"
+          if grep -q "<name>colemakp</name>" "$tmp_cfg/xkb/rules/evdev.xml"; then
+            echo "colemakp was not removed on uninstall" >&2
+            exit 1
+          fi
+
+  windows-kbd:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check generated Windows KBD sources
+        run: python implementations/windows/generate_kbd.py --check
+
+      - name: Build x64 and wow64 keyboard layout DLLs
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File implementations/windows/build.ps1
+
+      - name: Verify compiled DLL exports and KBDTABLES against spec
+        run: python implementations/windows/verify_dll.py

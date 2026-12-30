@@ -116,9 +116,8 @@ An implementation claiming `colemakp v1.0` compliance must:
 1. Produce the exact `base` and `shift` outputs specified in `spec/colemakp.json` for all 47 ANSI-104 printable keys.
 2. Not remap `Right Alt` to an `AltGr` symbol layer when running in a configuration targeting CJK/Korean IME switching.
 3. Document clearly which optional extensions from section 5 are enabled by default and whether they can be toggled.
-4. Keep `CapsLock` behavior explicit if remapped, since `v0.1.0-msklc` did not remap `CapsLock`.
+4. Keep `CapsLock` behavior explicit if remapped, and document whether `CapsLock` is left unmapped or mapped to `Backspace`.
 
-## 7. Versioning and legacy archive
+## 7. Versioning
 
-- **`v1.0.0`**: Current OS-agnostic JSON SSOT specification.
-- **`v0.1.0-msklc`**: Git tag archiving the original Windows MSKLC installer binaries (`setup.exe`, `*.msi`, `*.dll`). The 47-key `base`/`shift` mapping in `spec/colemakp.json` matches the verified `KBDTABLES` descriptor from `amd64/colemakp.dll` in `v0.1.0-msklc`.
+- **`v1.0.0`**: Current OS-agnostic JSON SSOT specification, validation tooling, and global Windows/Linux implementations.

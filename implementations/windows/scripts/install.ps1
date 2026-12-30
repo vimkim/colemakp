@@ -1,0 +1,130 @@
+[CmdletBinding()]
+param(
+    [ValidateSet("colemakp", "colemakp-caps-bksp")]
+    [string]$Variant = "colemakp",
+    [string]$DistDir,
+    [switch]$SkipUserList
+)
+
+$ErrorActionPreference = "Stop"
+
+$VariantMeta = @{
+    "colemakp" = @{
+        Dll         = "colemakp.dll"
+        LayoutText  = "Colemakp"
+        KlidPrefix  = "a001"
+    }
+    "colemakp-caps-bksp" = @{
+        Dll         = "colemakp_caps_bksp.dll"
+        LayoutText  = "Colemakp (Caps->Bksp)"
+        KlidPrefix  = "a002"
+    }
+}
+
+$meta = $VariantMeta[$Variant]
+$winRoot = Split-Path -Parent $PSScriptRoot
+if (-not $DistDir) {
+    $DistDir = Join-Path $winRoot "dist"
+}
+
+$x64Dll = Join-Path $DistDir "x64\$($meta.Dll)"
+$wow64Dll = Join-Path $DistDir "wow64\$($meta.Dll)"
+if (-not (Test-Path -LiteralPath $x64Dll)) {
+    throw "Missing x64 DLL at '$x64Dll'. Run build.ps1 first or use install-release.ps1."
+}
+
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+$isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if (-not $isAdmin) {
+    $pwshExe = (Get-Process -Id $PID).Path
+    $argList = @(
+        "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "`"$PSCommandPath`"",
+        "-Variant", $Variant,
+        "-DistDir", "`"$DistDir`""
+    )
+    if ($SkipUserList) { $argList += "-SkipUserList" }
+    $proc = Start-Process -FilePath $pwshExe -Verb RunAs -Wait -PassThru -ArgumentList $argList
+    if ($proc.ExitCode -ne 0) {
+        throw "Elevated install failed with exit code $($proc.ExitCode)"
+    }
+    return
+}
+
+$sys32Target = Join-Path $env:SystemRoot "System32\$($meta.Dll)"
+Copy-Item -LiteralPath $x64Dll -Destination $sys32Target -Force
+
+if (Test-Path -LiteralPath $wow64Dll) {
+    $sysWow64Target = Join-Path $env:SystemRoot "SysWOW64\$($meta.Dll)"
+    if (Test-Path -LiteralPath (Split-Path -Parent $sysWow64Target)) {
+        Copy-Item -LiteralPath $wow64Dll -Destination $sysWow64Target -Force
+    }
+}
+
+$layoutsKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layouts"
+$existingKlid = $null
+$usedIds = New-Object 'System.Collections.Generic.HashSet[int]'
+
+Get-ChildItem -LiteralPath $layoutsKey | ForEach-Object {
+    $props = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue
+    if ($props.'Layout File' -eq $meta.Dll) {
+        $existingKlid = $_.PSChildName
+    }
+    if ($props.'Layout Id') {
+        try {
+            $idVal = [Convert]::ToInt32([string]$props.'Layout Id', 16)
+            [void]$usedIds.Add($idVal)
+        } catch {}
+    }
+}
+
+if (-not $existingKlid) {
+    $layoutIdInt = $null
+    for ($candidate = 0x00C0; $candidate -le 0x00FF; $candidate++) {
+        if (-not $usedIds.Contains($candidate)) {
+            $layoutIdInt = $candidate
+            break
+        }
+    }
+    if ($null -eq $layoutIdInt) {
+        throw "No free Windows Layout Id (00c0..00ff) available."
+    }
+
+    $klid = $null
+    for ($prefix = 0xA001; $prefix -le 0xA0FF; $prefix++) {
+        $candKlid = "{0:x4}0409" -f $prefix
+        if (-not (Test-Path -LiteralPath (Join-Path $layoutsKey $candKlid))) {
+            $klid = $candKlid
+            break
+        }
+    }
+    if (-not $klid) {
+        throw "No free en-US KLID (a0010409..a0ff0409) available."
+    }
+
+    $newKey = Join-Path $layoutsKey $klid
+    New-Item -Path $newKey -Force | Out-Null
+    Set-ItemProperty -LiteralPath $newKey -Name "Layout File" -Value $meta.Dll -Type String
+    Set-ItemProperty -LiteralPath $newKey -Name "Layout Text" -Value $meta.LayoutText -Type String
+    Set-ItemProperty -LiteralPath $newKey -Name "Layout Id" -Value ("{0:x4}" -f $layoutIdInt) -Type String
+    $existingKlid = $klid
+    Write-Host "Registered keyboard layout $existingKlid ($($meta.LayoutText))"
+} else {
+    Write-Host "Updated DLL for existing keyboard layout $existingKlid ($($meta.LayoutText))"
+}
+
+if (-not $SkipUserList) {
+    $tip = "0409:$existingKlid"
+    $langs = Get-WinUserLanguageList
+    $en = $langs | Where-Object { $_.LanguageTag -eq "en-US" } | Select-Object -First 1
+    if (-not $en) {
+        $en = New-WinUserLanguageList -Language "en-US" | Select-Object -First 1
+        $langs.Add($en)
+    }
+    if ($en.InputMethodTips -notcontains $tip) {
+        $en.InputMethodTips.Add($tip)
+        Set-WinUserLanguageList -LanguageList $langs -Force
+        Write-Host "Added $tip to en-US input methods"
+    }
+}

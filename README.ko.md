@@ -8,7 +8,7 @@
 
 <p align="center"><a href="./README.md">English</a> · <strong>한국어</strong></p>
 
-`colemakp`는 표준 Colemak을 기반으로 만든 OS 중립적 ANSI-104 키보드 배열 명세입니다. 숫자열과 괄호 키의 `base`/`shift` 레이어를 맞바꿔 Shift 없이 프로그래밍 기호를 입력하도록 설계했고, 한국어 등 IME에서 `Right Alt` 한영 전환과 충돌하지 않도록 `AltGr` 레이어를 의도적으로 비워 두었습니다.
+`colemakp`(Colemak for Programmers)는 표준 ANSI-104 Colemak을 기반으로 숫자열과 괄호 키의 `base`/`shift` 레이어를 맞바꾼 키보드 배열 명세(SSOT)이자 글로벌 구현체 저장소입니다. `AltGr` 레이어를 의도적으로 비워 두어 한국어 IME 저장소에서 `Right Alt` 한영 전환과 충돌 없이 결합할 수 있습니다.
 
 ## 자판 배열
 
@@ -35,42 +35,76 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/how-it-works-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/how-it-works-light.svg">
-    <img src="./assets/readme/how-it-works-light.svg" width="100%" alt="spec/colemakp.json이 검증 스크립트, SVG 생성기, Windows/Linux/macOS 구현체로 이어지는 데이터 흐름">
+    <img src="./assets/readme/how-it-works-light.svg" width="100%" alt="spec/colemakp.json이 검증 스크립트, 생성기, 글로벌 구현체 및 한국어 IME 저장소로 이어지는 데이터 흐름">
   </picture>
 </p>
 
-`spec/colemakp.json`은 ANSI-104 인쇄 가능 키 47개를 W3C `KeyboardEvent.code`, USB HID Usage ID, Windows Set-1 ScanCode와 함께 기록합니다. 외부 의존성이 없는 Python 스크립트가 ASCII 94자 일대일 대응과 스키마·README 정합성을 검증하고, 같은 JSON에서 라이트·다크 배열 SVG를 생성합니다. 이후 OS별 구현체는 이 명세를 직접 소비하므로 배열 규칙이 중복되지 않습니다.
+`spec/colemakp.json`은 ANSI-104 인쇄 가능 키 47개를 W3C `KeyboardEvent.code`, USB HID Usage ID, Windows Set-1 ScanCode와 함께 기록합니다. 외부 의존성이 없는 Python 스크립트가 ASCII 94자 일대일 대응과 스키마·README 정합성을 검증하고, 라이트·다크 배열 SVG와 글로벌 Windows/Linux 구현 소스를 생성합니다. 별도 한국어 IME 저장소도 동일한 SSOT 명세를 소비합니다.
+
+## 구현체
+
+### 글로벌 (`Right Alt` 한영 전환 없는 `colemakp`)
+
+한글 전환 없이 순수 영문 `colemakp`만 사용하는 글로벌 사용자를 위한 네이티브 구현체로, `CapsLock` 매핑 여부에 따라 두 가지 변형을 제공합니다.
+
+| 플랫폼 | 변형 | `CapsLock` | 대상 | 안내 |
+| --- | --- | --- | --- | --- |
+| Windows | `colemakp` | 매핑 없음 (`VK_CAPITAL`) | 네이티브 `KbdLayerDescriptor` DLL (`colemakp.dll`) | [implementations/windows](./implementations/windows/README.md) |
+| Windows | `colemakp-caps-bksp` | `Backspace` (`VK_BACK`) | 네이티브 `KbdLayerDescriptor` DLL (`colemakp_caps_bksp.dll`) | [implementations/windows](./implementations/windows/README.md) |
+| Linux | `basic` | 매핑 없음 (`Caps_Lock`) | 순수 XKB `colemakp(basic)` (`symbols/colemakp`) | [implementations/linux](./implementations/linux/README.md) |
+| Linux | `caps_bksp` | `Backspace` (`Shift+CapsLock`으로 Caps 토글) | 순수 XKB `colemakp(caps_bksp)` (`symbols/colemakp`) | [implementations/linux](./implementations/linux/README.md) |
+
+### 한국어 (`Right Alt` 한영 전환)
+
+Colemak 또는 `colemakp`와 두벌식 한글 입력(`Right Alt` 한영 전환)을 함께 쓰려는 한국어 사용자용 입력기 저장소입니다.
+
+| 플랫폼 | 저장소 | 설명 | 상태 |
+| --- | --- | --- | --- |
+| Windows | [vimkim/colemak-hangul-win](https://github.com/vimkim/colemak-hangul-win) | 네이티브 Rust TSF IME (4개 불변 DLL, 한국어 기본 README) | 동작 중 (`main`) |
+| Linux | [vimkim/colemak-hangul-linux](https://github.com/vimkim/colemak-hangul-linux) | XKB + `fcitx5` / `kime` CLI (4개 변형, 한국어 기본 README) | 동작 중 (`main`) |
+
+### 기타 플랫폼
+
+| 플랫폼 | 대상 | 상태 |
+| --- | --- | --- |
+| macOS | `.keylayout` + Karabiner-Elements ([issue #2](https://github.com/vimkim/colemakp/issues/2)) | 예정 |
 
 ## 빠른 시작
 
-명세, SVG, 영·국문 README 정합성을 검증하고 배열 SVG가 JSON과 일치하는지 확인합니다.
+명세, SVG, 생성된 구현체 파일, 영·국문 README 정합성을 검증합니다.
 
 ```sh
 python scripts/validate_spec.py
 python scripts/generate_layout_svg.py --check
 ```
 
+글로벌 Linux XKB 배열(`basic` / `caps_bksp`)을 설치합니다.
+
+```sh
+./implementations/linux/install.sh
+```
+
+또는 PowerShell에서 GitHub Releases의 글로벌 Windows 배열 DLL을 설치합니다.
+
+```powershell
+irm https://raw.githubusercontent.com/vimkim/colemakp/main/implementations/windows/scripts/install-release.ps1 | iex
+```
+
 규범 명세는 [`spec/SPEC.md`](./spec/SPEC.md)에서 읽을 수 있으며, 프로그램에서는 [`spec/colemakp.json`](./spec/colemakp.json)을 바로 파싱하면 됩니다.
-
-## 구현체
-
-| 플랫폼 | 대상 | 상태 |
-| --- | --- | --- |
-| Windows | [vimkim/colemak-krw](https://github.com/vimkim/colemak-krw) (한글 두벌식 포함 4-변형 불변 Rust TSF IME DLL) | 동작 중 (`main`) |
-| Windows (레거시) | MSKLC 인스톨러 바이너리 (`v0.1.0-msklc` 태그) | 보관됨 |
-| Linux | [vimkim/colemak-krl](https://github.com/vimkim/colemak-krl) (표준 XKB + `fcitx5` / `kime` Python/`uv` CLI, [issue #1](https://github.com/vimkim/colemakp/issues/1)) | 초기 구현 (`main`, 헤드리스 검증 완료) |
-| macOS | `.keylayout` + Karabiner-Elements ([issue #2](https://github.com/vimkim/colemakp/issues/2), 예정 `colemak-kra`) | 예정 |
 
 ## 저장소 구조
 
 ```text
 spec/
-  colemakp.json          # Machine-readable ANSI-104 SSOT (47 keys)
-  colemakp.schema.json   # Draft 2020-12 JSON Schema
-  SPEC.md                # Normative specification and conformance rules
+  colemakp.json                    # Machine-readable ANSI-104 SSOT (47 keys)
+  colemakp.schema.json             # Draft 2020-12 JSON Schema
+  SPEC.md                          # Normative specification and conformance rules
+implementations/
+  windows/                         # Global en-US KbdLayerDescriptor C/KLC + installers
+  linux/                           # Global XKB symbols/evdev.xml + verifier + installer
 scripts/
-  generate_layout_svg.py # Generates assets/readme/layout-{light,dark}.svg
-  validate_spec.py       # Zero-dependency spec, SVG, and README validator
+  generate_layout_svg.py           # Generates assets/readme/layout-{light,dark}.svg
+  validate_spec.py                 # Zero-dependency spec, SVG, and README validator
 assets/readme/
   hero-{light,dark}.svg
   layout-{light,dark}.svg
@@ -80,6 +114,5 @@ assets/readme/
 
 ## 명세 및 라이선스
 
-- 현재 명세 버전: `1.0.0` (`v0.1.0-msklc`의 `amd64/colemakp.dll` 테이블과 대조 검증 완료)
+- 현재 명세 버전: `1.0.0`
 - 설계 배경: [Shift key problem](https://wiki.c2.com/?ShiftKeyProblem)
-- 기존 MSKLC 인스톨러(`setup.exe`, `*.msi`, `*.dll`)는 Git 이력의 `v0.1.0-msklc` 태그에 그대로 보존되어 있습니다.

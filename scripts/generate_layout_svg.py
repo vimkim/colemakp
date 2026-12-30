@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC_PATH = ROOT / "spec" / "colemakp.json"
 OUT_DIR = ROOT / "assets" / "readme"
 
-SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace'
+SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif'
+MONO = 'ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace'
 
 THEMES = {
     "light": {

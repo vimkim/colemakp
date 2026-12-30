@@ -216,6 +216,18 @@ def main() -> int:
     if generate_layout_svg.generate(check=True) != 0:
         fail("layout SVGs are out of sync with spec/colemakp.json; run scripts/generate_layout_svg.py")
 
+    sys.path.insert(0, str(ROOT / "implementations" / "linux"))
+    import generate_xkb
+
+    if generate_xkb.generate(check=True) != 0:
+        fail("implementations/linux XKB files are out of sync with spec/colemakp.json")
+
+    sys.path.insert(0, str(ROOT / "implementations" / "windows"))
+    import generate_kbd
+
+    if generate_kbd.generate(check=True) != 0:
+        fail("implementations/windows KBD files are out of sync with spec/colemakp.json")
+
     validate_svgs()
     validate_readmes()
     return 0

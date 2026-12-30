@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (defaults to v<spec version>)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $spec = Get-Content -LiteralPath "spec/colemakp.json" -Raw | ConvertFrom-Json
+          $specVersion = $spec.version
+          if ("${{ github.event_name }}" -eq "push") {
+              $tag = "${{ github.ref_name }}"
+          } elseif ($env:INPUT_TAG) {
+              $tag = $env:INPUT_TAG
+          } else {
+              $tag = "v$specVersion"
+          }
+          Write-Host "Resolved tag: $tag (spec version: $specVersion)"
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Validate spec and generated sources
+        run: |
+          python scripts/validate_spec.py
+          python scripts/generate_layout_svg.py --check
+          python implementations/linux/generate_xkb.py --check
+          python implementations/windows/generate_kbd.py --check
+
+      - name: Build and verify Windows keyboard layout DLLs
+        run: |
+          pwsh -NoLogo -NoProfile -File implementations/windows/build.ps1
+          python implementations/windows/verify_dll.py
+
+      - name: Package release assets and SHA256 checksums
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          $tag = $env:TAG
+          $stage = "release-stage"
+          $bundle = Join-Path $stage "bundle"
+          if (Test-Path -LiteralPath $stage) {
+              Remove-Item -LiteralPath $stage -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path (Join-Path $bundle "dist\x64") | Out-Null
+          New-Item -ItemType Directory -Force -Path (Join-Path $bundle "dist\wow64") | Out-Null
+          New-Item -ItemType Directory -Force -Path (Join-Path $bundle "scripts") | Out-Null
+
+          Copy-Item -LiteralPath "implementations\windows\dist\x64\colemakp.dll" -Destination (Join-Path $bundle "dist\x64\colemakp.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\dist\x64\colemakp_caps_bksp.dll" -Destination (Join-Path $bundle "dist\x64\colemakp_caps_bksp.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\dist\wow64\colemakp.dll" -Destination (Join-Path $bundle "dist\wow64\colemakp.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\dist\wow64\colemakp_caps_bksp.dll" -Destination (Join-Path $bundle "dist\wow64\colemakp_caps_bksp.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\scripts\install.ps1" -Destination (Join-Path $bundle "scripts\install.ps1") -Force
+          Copy-Item -LiteralPath "implementations\windows\scripts\uninstall.ps1" -Destination (Join-Path $bundle "scripts\uninstall.ps1") -Force
+          Copy-Item -LiteralPath "implementations\windows\README.md" -Destination (Join-Path $bundle "README.md") -Force
+
+          $zipName = "colemakp-windows-$tag.zip"
+          $zipPath = Join-Path $stage $zipName
+          Compress-Archive -Path (Join-Path $bundle "*") -DestinationPath $zipPath -Force
+          Remove-Item -LiteralPath $bundle -Recurse -Force
+
+          Copy-Item -LiteralPath "implementations\windows\dist\x64\colemakp.dll" -Destination (Join-Path $stage "colemakp-x64.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\dist\x64\colemakp_caps_bksp.dll" -Destination (Join-Path $stage "colemakp_caps_bksp-x64.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\dist\wow64\colemakp.dll" -Destination (Join-Path $stage "colemakp-wow64.dll") -Force
+          Copy-Item -LiteralPath "implementations\windows\dist\wow64\colemakp_caps_bksp.dll" -Destination (Join-Path $stage "colemakp_caps_bksp-wow64.dll") -Force
+
+          $assetNames = @(
+              $zipName,
+              "colemakp-x64.dll",
+              "colemakp_caps_bksp-x64.dll",
+              "colemakp-wow64.dll",
+              "colemakp_caps_bksp-wow64.dll"
+          )
+          $lines = foreach ($name in $assetNames) {
+              $h = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $stage $name)).Hash.ToLowerInvariant()
+              "$h  $name"
+          }
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $stage).Path "SHA256SUMS.txt"), (($lines -join "`n") + "`n"), $utf8NoBom)
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          $tag = $env:TAG
+          $assets = Get-ChildItem -LiteralPath "release-stage" -File | ForEach-Object { $_.FullName }
+          & gh release view $tag *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          if ($releaseExists) {
+              & gh release upload $tag @assets --clobber
+          } else {
+              & gh release create $tag @assets --title "colemakp $tag" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
